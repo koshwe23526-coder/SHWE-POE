@@ -1,0 +1,1313 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>SHWE POE - ပင်မစာမျက်နှာ</title>
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Google Fonts: Inter & Noto Sans Myanmar -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800;900&family=Noto+Sans+Myanmar:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+
+  <style>
+    :root {
+      --gold-1: #fde68a;
+      --gold-2: #f59e0b;
+      --gold-3: #b45309;
+      --bg-dark-1: #090d16;
+      --bg-dark-2: #111827;
+      --card-glass: rgba(17, 24, 39, 0.82);
+      --card-border: rgba(245, 158, 11, 0.32);
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Noto Sans Myanmar', 'Inter', system-ui, -apple-system, sans-serif;
+      background: #030712;
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    /* Mobile App Shell with sleek dark-gold luxury gradient */
+    .app-shell {
+      width: 100%;
+      max-width: 440px;
+      min-height: 100vh;
+      background:
+        radial-gradient(circle at 18% 6%, rgba(245, 158, 11, 0.22) 0%, transparent 45%),
+        radial-gradient(circle at 86% 24%, rgba(217, 119, 6, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 50% 95%, rgba(234, 179, 8, 0.14) 0%, transparent 50%),
+        linear-gradient(170deg, #0b1120 0%, #0f172a 45%, #090d16 100%);
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.75);
+      overflow-x: hidden;
+    }
+
+    @media (min-width: 480px) {
+      body {
+        padding: 20px 12px;
+        align-items: center;
+      }
+      .app-shell {
+        min-height: 820px;
+        max-height: 92vh;
+        border-radius: 32px;
+        border: 2px solid rgba(245, 158, 11, 0.35);
+        overflow-y: auto;
+      }
+    }
+
+    /* Dark-gold glassmorphic card */
+    .slot-card {
+      background: var(--card-glass);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      border: 1.5px solid var(--card-border);
+      box-shadow: 0 10px 28px -6px rgba(0, 0, 0, 0.55), inset 0 1px 0 rgba(253, 230, 138, 0.12);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
+    }
+
+    .slot-card:active {
+      transform: scale(0.985);
+    }
+
+    .edit-mode .slot-card.editable {
+      border-color: #fbbf24;
+      border-style: dashed;
+      cursor: pointer;
+    }
+
+    .edit-mode .slot-card.editable:hover {
+      box-shadow: 0 0 0 3px rgba(245, 158, 11, 0.25), 0 12px 28px -5px rgba(0, 0, 0, 0.6);
+    }
+
+    /* Live pulsing dot */
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.4; transform: scale(1.28); }
+    }
+    .pulse-dot {
+      animation: pulseDot 1.3s ease-in-out infinite;
+    }
+
+    /* Scrolling marquee for Box 1 */
+    @keyframes marqueeScroll {
+      0% { transform: translateX(100%); }
+      100% { transform: translateX(-100%); }
+    }
+    .marquee-track {
+      display: inline-block;
+      white-space: nowrap;
+      will-change: transform;
+      animation: marqueeScroll 18s linear infinite;
+    }
+    .marquee-container:hover .marquee-track {
+      animation-play-state: paused;
+    }
+
+    /* Numeric typography */
+    .num-display {
+      font-family: 'Inter', sans-serif;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+    }
+
+    .gold-text {
+      background: linear-gradient(135deg, #fef3c7 0%, #fbbf24 50%, #d97706 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .app-shell::-webkit-scrollbar {
+      width: 4px;
+    }
+    .app-shell::-webkit-scrollbar-thumb {
+      background: rgba(245, 158, 11, 0.35);
+      border-radius: 999px;
+    }
+
+    .edit-badge {
+      display: none;
+    }
+    .edit-mode .edit-badge {
+      display: inline-flex;
+    }
+
+    @keyframes modalPop {
+      from { opacity: 0; transform: translateY(14px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .modal-pop {
+      animation: modalPop 0.22s ease-out forwards;
+    }
+
+    /* Number update flash animation */
+    @keyframes goldFlash {
+      0% { text-shadow: 0 0 22px rgba(251, 191, 36, 0.9); transform: scale(1.06); }
+      100% { text-shadow: none; transform: scale(1); }
+    }
+    .num-flash {
+      animation: goldFlash 0.55s ease-out;
+    }
+
+    /* Smooth tab panel fade-in */
+    @keyframes tabFadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .tab-panel {
+      animation: tabFadeIn 0.22s ease-out;
+    }
+
+    /* Bottom navigation bar */
+    .bottom-nav {
+      position: sticky;
+      bottom: 0;
+      z-index: 30;
+      background: rgba(9, 13, 22, 0.92);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border-top: 1px solid rgba(245, 158, 11, 0.25);
+    }
+    .nav-btn.active {
+      color: #fbbf24;
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.4);
+    }
+  </style>
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <!-- Top Header & Controls -->
+    <header class="px-3.5 pt-3 pb-1.5 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-2.5">
+        <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-300 via-amber-500 to-amber-700 flex items-center justify-center shadow-lg shadow-amber-500/25 border border-amber-200/40">
+          <span class="text-slate-950 font-black text-xs num-display">SP</span>
+        </div>
+        <div>
+          <h1 class="text-sm font-extrabold gold-text leading-tight tracking-wide">SHWE POE</h1>
+          <p class="text-[10px] font-medium text-amber-200/70 leading-tight" id="currentDateText">ယနေ့</p>
+        </div>
+      </div>
+
+      <!-- Right Controls: Edit Mode & Reset -->
+      <div class="flex items-center gap-1.5">
+        <button id="toggleEditBtn" type="button"
+          class="px-2.5 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1 bg-amber-500/15 text-amber-300 border border-amber-400/40 shadow-sm hover:bg-amber-500/25 transition">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L10.582 16.07a4.5 4.5 0 01-1.897 1.13L6 18l.8-2.685a4.5 4.5 0 011.13-1.897l8.932-8.931z" />
+          </svg>
+          <span id="toggleEditLabel">ပြင်ဆင်မည်</span>
+        </button>
+
+        <button id="resetBtn" type="button" title="မူလအတိုင်း ပြန်ထားမည်"
+          class="p-1.5 rounded-xl bg-slate-800/80 text-slate-300 border border-slate-700 shadow-sm hover:bg-red-500/20 hover:text-red-300 hover:border-red-500/40 transition">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- API Status Bar & Auto-Live Switch -->
+    <div class="px-3.5 pb-1 flex items-center justify-between gap-2">
+      <div class="flex items-center gap-1.5 min-w-0">
+        <span id="apiStatusBadge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-500/15 text-amber-300 border border-amber-500/30 truncate">
+          <span id="apiStatusDot" class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+          <span id="apiStatusText">ချိတ်ဆက်နေသည်...</span>
+        </span>
+        <button id="retryApiBtn" type="button" title="API ပြန်စမ်းမည်"
+          class="p-1 rounded-full bg-slate-800/90 text-amber-300 border border-amber-500/30 hover:bg-amber-500/20 transition shrink-0">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.023 9.348h4.992v-.001M2.985 19.644v-4.992m0 0h4.992m-4.993 0l3.181 3.183a8.25 8.25 0 0013.803-3.7M4.031 9.865a8.25 8.25 0 0113.803-3.7l3.181 3.182m0-4.991v4.99" />
+          </svg>
+        </button>
+      </div>
+
+      <!-- Auto-Live API Toggle -->
+      <label class="inline-flex items-center gap-1.5 cursor-pointer shrink-0 select-none">
+        <span class="text-[10px] font-semibold text-amber-200/80">Auto Live</span>
+        <input id="autoLiveToggle" type="checkbox" class="sr-only peer" checked />
+        <div class="w-8 h-4.5 bg-slate-700 peer-focus:outline-none rounded-full peer peer-checked:bg-amber-500 relative transition-colors">
+          <span class="absolute top-0.5 left-0.5 w-3.5 h-3.5 bg-white rounded-full transition-transform peer-checked:translate-x-3.5"></span>
+        </div>
+      </label>
+    </div>
+
+    <!-- ===================================== -->
+    <!-- TAB 1: LIVE 2D (6-Slot Main Layout)   -->
+    <!-- ===================================== -->
+    <main id="tabLive" class="tab-panel px-3.5 pt-1.5 pb-4 flex-1 flex flex-col gap-3">
+      <!-- BOX 1: Full-width Scrolling Ad / Note -->
+      <!-- ===================================== -->
+      <section id="box1" class="slot-card editable rounded-2xl px-3 py-2.5 flex items-center gap-2 relative overflow-hidden"
+        onclick="handleBoxClick('marquee')">
+        <span class="shrink-0 px-2 py-0.5 rounded-lg bg-gradient-to-r from-amber-400 to-amber-600 text-slate-950 text-[10px] font-extrabold shadow-sm">
+          ကြော်ငြာ
+        </span>
+        <div class="marquee-container flex-1 overflow-hidden">
+          <div id="marqueeText" class="marquee-track text-xs font-semibold text-amber-100">
+            SHWE POE မှ ကြိုဆိုပါသည် • ယနေ့ 2D Live ဂဏန်းများနှင့် ကိုယ်ပိုင်သတိပေးချက်များကို ဤနေရာတွင် တိုက်ရိုက်ကြည့်ရှုနိုင်ပါသည်။
+          </div>
+        </div>
+        <span class="edit-badge shrink-0 w-6 h-6 rounded-full bg-amber-400 text-slate-950 items-center justify-center shadow">
+          <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487z" />
+          </svg>
+        </span>
+      </section>
+
+      <!-- ===================================== -->
+      <!-- BOX 2: Center 2D LIVE Display         -->
+      <!-- ===================================== -->
+      <section class="flex justify-center">
+        <div id="box2" class="slot-card editable w-[76%] max-w-[280px] rounded-3xl p-3.5 flex flex-col items-center justify-center relative text-center"
+          style="background: linear-gradient(155deg, rgba(30,41,59,0.92), rgba(15,23,42,0.95)); border-color: rgba(251,191,36,0.55);"
+          onclick="handleBoxClick('live')">
+          <span class="edit-badge absolute top-2.5 right-2.5 w-6 h-6 rounded-full bg-amber-400 text-slate-950 items-center justify-center shadow">
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487z" />
+            </svg>
+          </span>
+
+          <!-- LIVE badge -->
+          <div class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-red-500/20 border border-red-400/40 mb-1">
+            <span class="w-2 h-2 rounded-full bg-red-500 pulse-dot"></span>
+            <span class="text-[10px] font-extrabold text-red-400 tracking-wider">2D LIVE</span>
+          </div>
+
+          <!-- Big 2-Digit Live Number -->
+          <div id="liveNumber" class="num-display text-6xl font-black gold-text leading-none my-1">
+            48
+          </div>
+
+          <!-- Last updated time -->
+          <div id="liveTime" class="text-[10px] font-medium text-amber-200/70 num-display">
+            Updated: --:--:--
+          </div>
+
+          <!-- Sub SET / VALUE -->
+          <div class="w-full grid grid-cols-2 gap-2 mt-2.5 pt-2 border-t border-amber-500/25 text-[10px]">
+            <div class="flex flex-col">
+              <span class="text-slate-400 font-semibold">SET</span>
+              <span id="liveSet" class="num-display font-bold text-amber-100">1,384.42</span>
+            </div>
+            <div class="flex flex-col">
+              <span class="text-slate-400 font-semibold">VALUE</span>
+              <span id="liveValue" class="num-display font-bold text-amber-100">42,158.00</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================== -->
+      <!-- BOX 3 & BOX 4: 12:00 PM & 4:30 PM     -->
+      <!-- ===================================== -->
+      <section class="grid grid-cols-2 gap-3">
+        <!-- Box 3: 12:00 Result -->
+        <div id="box3" class="slot-card editable rounded-2xl p-3 flex flex-col items-center justify-center text-center relative"
+          onclick="handleBoxClick('r1200')">
+          <span class="edit-badge absolute top-2 right-2 w-5 h-5 rounded-full bg-amber-400 text-slate-950 items-center justify-center shadow">
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487z" />
+            </svg>
+          </span>
+          <span class="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 text-[10px] font-bold mb-1">
+            12:00 ထွက်ဂဏန်း
+          </span>
+          <div id="num1200" class="num-display text-4xl font-black text-white leading-tight my-0.5">
+            29
+          </div>
+          <div class="w-full grid grid-cols-2 gap-1 mt-1 pt-1.5 border-t border-slate-700/80 text-[9px] text-slate-400 num-display">
+            <div class="truncate">S: <span id="set1200" class="text-amber-200/90 font-semibold">--</span></div>
+            <div class="truncate">V: <span id="val1200" class="text-amber-200/90 font-semibold">--</span></div>
+          </div>
+        </div>
+
+        <!-- Box 4: 4:30 Result -->
+        <div id="box4" class="slot-card editable rounded-2xl p-3 flex flex-col items-center justify-center text-center relative"
+          onclick="handleBoxClick('r1630')">
+          <span class="edit-badge absolute top-2 right-2 w-5 h-5 rounded-full bg-amber-400 text-slate-950 items-center justify-center shadow">
+            <svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487z" />
+            </svg>
+          </span>
+          <span class="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30 text-[10px] font-bold mb-1">
+            4:30 ထွက်ဂဏန်း
+          </span>
+          <div id="num1630" class="num-display text-4xl font-black text-white leading-tight my-0.5">
+            75
+          </div>
+          <div class="w-full grid grid-cols-2 gap-1 mt-1 pt-1.5 border-t border-slate-700/80 text-[9px] text-slate-400 num-display">
+            <div class="truncate">S: <span id="set1630" class="text-amber-200/90 font-semibold">--</span></div>
+            <div class="truncate">V: <span id="val1630" class="text-amber-200/90 font-semibold">--</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ===================================== -->
+      <!-- BOX 5 & BOX 6: Short Video & Ad Image -->
+      <!-- ===================================== -->
+      <section class="grid grid-cols-2 gap-3 flex-1 min-h-[290px]">
+
+        <!-- Box 5: Short Video Player (Vertical) -->
+        <div id="box5" class="slot-card rounded-2xl overflow-hidden relative flex flex-col bg-slate-950/90 min-h-[290px]">
+          <input id="videoInput" type="file" accept="video/mp4,video/webm,video/quicktime,video/*" class="hidden" />
+
+          <!-- Empty Placeholder -->
+          <div id="videoPlaceholder" class="flex-1 flex flex-col items-center justify-center p-4 text-center cursor-pointer"
+            onclick="document.getElementById('videoInput').click()">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400 to-amber-600 flex items-center justify-center mb-3 shadow-lg shadow-amber-500/25">
+              <svg class="w-6 h-6 text-slate-950" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M15.75 10.5l4.72-4.72a.75.75 0 011.28.53v11.38a.75.75 0 01-1.28.53l-4.72-4.72M4.5 18.75h9a2.25 2.25 0 002.25-2.25v-9a2.25 2.25 0 00-2.25-2.25h-9A2.25 2.25 0 002.25 7.5v9a2.25 2.25 0 002.25 2.25z" />
+              </svg>
+            </div>
+            <p class="text-xs font-bold text-amber-100 mb-1">Short Video</p>
+            <p class="text-[10px] text-slate-400 leading-relaxed mb-3">
+              ဖုန်းထဲက ဗီဒီယိုအတို ရွေးထည့်ရန် နှိပ်ပါ
+            </p>
+            <span class="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 text-[10px] font-bold border border-amber-400/35 transition">
+              Short Video ရွေးရန်
+            </span>
+          </div>
+
+          <!-- Video Preview Wrapper -->
+          <div id="videoPlayerWrap" class="hidden absolute inset-0 bg-black flex flex-col">
+            <video id="shortVideoEl" class="w-full h-full object-cover" playsinline loop muted></video>
+
+            <div class="absolute top-2 left-2 px-2 py-0.5 rounded-lg bg-black/60 backdrop-blur text-[10px] font-bold text-amber-300 flex items-center gap-1 border border-amber-500/25">
+              <span class="w-1.5 h-1.5 rounded-full bg-amber-400"></span>
+              Short Video
+            </div>
+
+            <button type="button" onclick="document.getElementById('videoInput').click()"
+              class="absolute top-2 right-2 px-2 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-[10px] font-extrabold shadow">
+              ပြောင်းရန်
+            </button>
+
+            <div class="absolute bottom-2 inset-x-2 flex items-center justify-between gap-1.5">
+              <button id="playPauseBtn" type="button"
+                class="flex-1 py-1.5 rounded-xl bg-black/70 hover:bg-black/85 backdrop-blur text-white text-[11px] font-bold flex items-center justify-center gap-1 border border-amber-400/25">
+                <span id="playPauseIcon">▶</span>
+                <span id="playPauseText">ဖွင့်မည်</span>
+              </button>
+              <button id="muteBtn" type="button"
+                class="p-1.5 rounded-xl bg-black/70 hover:bg-black/85 backdrop-blur text-white text-[11px] border border-amber-400/25"
+                title="အသံဖွင့်/ပိတ်">
+                🔇
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Box 6: Ad / Banner Image Card (Vertical) -->
+        <div id="box6" class="slot-card rounded-2xl overflow-hidden relative flex flex-col bg-slate-900/90 min-h-[290px]">
+          <input id="adImageInput" type="file" accept="image/*" class="hidden" />
+
+          <!-- Empty Placeholder -->
+          <div id="adPlaceholder" class="flex-1 flex flex-col items-center justify-center p-4 text-center cursor-pointer"
+            onclick="document.getElementById('adImageInput').click()">
+            <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-slate-700 to-slate-800 border border-amber-400/35 flex items-center justify-center mb-3 shadow-lg">
+              <svg class="w-6 h-6 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
+              </svg>
+            </div>
+            <p class="text-xs font-bold text-amber-100 mb-1">ကြော်ငြာပုံ</p>
+            <p class="text-[10px] text-slate-400 leading-relaxed mb-3">
+              ကိုယ်ပိုင်ကြော်ငြာပုံ ဒါမှမဟုတ် Banner ရွေးထည့်ပါ
+            </p>
+            <span class="px-3 py-1.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 hover:from-amber-300 hover:to-amber-500 text-slate-950 text-[10px] font-extrabold shadow-sm transition">
+              ကြော်ငြာပုံ ရွေးရန်
+            </span>
+          </div>
+
+          <!-- Uploaded Image Preview -->
+          <div id="adPreviewWrap" class="hidden absolute inset-0 bg-slate-950">
+            <img id="adImageEl" src="" alt="ကြော်ငြာပုံ" class="w-full h-full object-cover" />
+            <div class="absolute top-2 left-2 px-2 py-0.5 rounded-lg bg-black/60 backdrop-blur text-[10px] font-bold text-amber-300 border border-amber-500/25">
+              ကြော်ငြာ
+            </div>
+            <button type="button" onclick="document.getElementById('adImageInput').click()"
+              class="absolute top-2 right-2 px-2 py-1 rounded-lg bg-amber-500 hover:bg-amber-400 text-slate-950 text-[10px] font-extrabold shadow">
+              ပုံပြောင်းရန်
+            </button>
+          </div>
+        </div>
+      </section>
+
+      <!-- Bottom Hint Bar -->
+      <footer class="text-center pt-0.5">
+        <p id="modeHint" class="text-[10px] font-medium text-slate-400">
+          အပေါ်ညာဘက်က <span class="font-bold text-amber-400">ပြင်ဆင်မည်</span> ကို နှိပ်ပြီး စာသား/ဂဏန်းများကို ကိုယ်တိုင် ပြင်နိုင်ပါသည်
+        </p>
+      </footer>
+    </main>
+
+    <!-- ===================================== -->
+    <!-- TAB 2: လက်ဆောင် (3-Slot Layout)        -->
+    <!-- ===================================== -->
+    <main id="tabGift" class="tab-panel hidden px-3.5 pt-1.5 pb-4 flex-1 flex flex-col gap-3">
+
+      <!-- GIFT BOX 1: တစ်ပတ်စာ ခန့်မှန်းပုံ (Large Top Card) -->
+      <section id="giftBox1" class="slot-card rounded-2xl overflow-hidden relative flex flex-col bg-slate-900/90 min-h-[215px]">
+        <input id="weeklyImgInput" type="file" accept="image/*" class="hidden" />
+
+        <!-- Top Label -->
+        <div class="px-3 py-2 flex items-center justify-between border-b border-amber-500/20 bg-slate-950/60">
+          <div class="flex items-center gap-1.5">
+            <span class="w-5 h-5 rounded-lg bg-gradient-to-br from-amber-400 to-amber-600 text-slate-950 text-[10px] font-black flex items-center justify-center num-display">1</span>
+            <h2 class="text-xs font-extrabold text-amber-200">တစ်ပတ်စာ ခန့်မှန်းပုံ</h2>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="document.getElementById('weeklyImgInput').click()"
+              class="px-2 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 text-[10px] font-bold border border-amber-400/35 transition">
+              ပုံရွေး/ပြောင်း
+            </button>
+            <button id="removeWeeklyImgBtn" type="button" onclick="removeGiftImage('weekly')"
+              class="hidden px-2 py-1 rounded-lg bg-red-500/20 hover:bg-red-500/30 text-red-300 text-[10px] font-bold border border-red-400/35 transition">
+              ဖျက်မည်
+            </button>
+          </div>
+        </div>
+
+        <!-- Empty Placeholder -->
+        <div id="weeklyPlaceholder" class="flex-1 flex flex-col items-center justify-center p-5 text-center cursor-pointer"
+          onclick="document.getElementById('weeklyImgInput').click()">
+          <div class="w-12 h-12 rounded-2xl bg-gradient-to-br from-amber-400/20 to-amber-600/20 border border-amber-400/40 flex items-center justify-center mb-2.5">
+            <svg class="w-6 h-6 text-amber-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5z" />
+            </svg>
+          </div>
+          <p class="text-xs font-bold text-amber-100 mb-1">တစ်ပတ်စာ ခန့်မှန်းပုံ ထည့်ရန်</p>
+          <p class="text-[10px] text-slate-400">နှိပ်ပြီး ဖုန်း/ကွန်ပျူတာထဲမှ ပုံရွေးချယ်ပါ</p>
+        </div>
+
+        <!-- Uploaded Weekly Image Preview -->
+        <div id="weeklyPreviewWrap" class="hidden relative flex-1 min-h-[175px] bg-slate-950 cursor-pointer"
+          onclick="openLightbox(document.getElementById('weeklyImgEl').src, 'တစ်ပတ်စာ ခန့်မှန်းပုံ')">
+          <img id="weeklyImgEl" src="" alt="တစ်ပတ်စာ ခန့်မှန်းပုံ" class="w-full h-full max-h-[260px] object-contain mx-auto" />
+          <span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-lg bg-black/65 backdrop-blur text-[10px] font-bold text-amber-200 border border-amber-400/25">
+            ချဲ့ကြည့်ရန် နှိပ်ပါ
+          </span>
+        </div>
+      </section>
+
+      <!-- GIFT BOX 2: 3D လက်ဆောင် (Medium Middle Card) -->
+      <section id="giftBox2" class="slot-card editable rounded-2xl p-3.5 relative flex flex-col gap-2"
+        style="background: linear-gradient(155deg, rgba(30,41,59,0.92), rgba(15,23,42,0.95)); border-color: rgba(251,191,36,0.48);"
+        onclick="handleBoxClick('gift3d')">
+        <input id="gift3dImgInput" type="file" accept="image/*" class="hidden" />
+
+        <div class="flex items-center justify-between gap-2">
+          <div class="flex items-center gap-1.5">
+            <span class="w-5 h-5 rounded-lg bg-gradient-to-br from-amber-400 to-amber-600 text-slate-950 text-[10px] font-black flex items-center justify-center num-display">2</span>
+            <h2 class="text-xs font-extrabold gold-text">3D လက်ဆောင်</h2>
+          </div>
+          <div class="flex items-center gap-1.5" onclick="event.stopPropagation()">
+            <button type="button" onclick="document.getElementById('gift3dImgInput').click()"
+              class="px-2 py-1 rounded-lg bg-slate-800/90 hover:bg-amber-500/20 text-amber-200 text-[10px] font-bold border border-amber-400/30 transition">
+              ပုံထည့်ရန်
+            </button>
+            <button id="removeGift3dImgBtn" type="button" onclick="removeGiftImage('gift3d')"
+              class="hidden px-2 py-1 rounded-lg bg-red-500/20 hover:bg-red-500/30 text-red-300 text-[10px] font-bold border border-red-400/35 transition">
+              ဖျက်
+            </button>
+            <span class="edit-badge w-6 h-6 rounded-full bg-amber-400 text-slate-950 items-center justify-center shadow" onclick="handleBoxClick('gift3d')">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487z" />
+              </svg>
+            </span>
+          </div>
+        </div>
+
+        <div class="text-center py-1">
+          <div id="gift3dNumbers" class="num-display text-2xl sm:text-3xl font-black gold-text tracking-wider break-words">
+            348 • 592 • 710
+          </div>
+          <p id="gift3dNote" class="text-[11px] font-medium text-amber-100/80 mt-1">
+            အရံ / ပတ်လည် ဂဏန်းများကို ပြင်ဆင်မည် မှတစ်ဆင့် ပြောင်းလဲနိုင်ပါသည်
+          </p>
+        </div>
+
+        <!-- Optional 3D Gift Image -->
+        <div id="gift3dImgWrap" class="hidden relative rounded-xl overflow-hidden bg-slate-950 border border-amber-500/25 cursor-pointer"
+          onclick="event.stopPropagation(); openLightbox(document.getElementById('gift3dImgEl').src, '3D လက်ဆောင်')">
+          <img id="gift3dImgEl" src="" alt="3D လက်ဆောင်" class="w-full max-h-[160px] object-contain mx-auto" />
+        </div>
+      </section>
+
+      <!-- GIFT BOX 3: ကယ်ပေါက်လက်ဆောင် (Large Bottom Card) -->
+      <section id="giftBox3" class="slot-card editable rounded-2xl overflow-hidden relative flex flex-col bg-slate-900/90 min-h-[245px]"
+        onclick="handleBoxClick('giftRescue')">
+        <input id="rescueImgInput" type="file" accept="image/*" class="hidden" />
+
+        <!-- Top Header -->
+        <div class="px-3 py-2 flex items-center justify-between border-b border-amber-500/20 bg-slate-950/60" onclick="event.stopPropagation()">
+          <div class="flex items-center gap-1.5">
+            <span class="w-5 h-5 rounded-lg bg-gradient-to-br from-emerald-400 to-amber-500 text-slate-950 text-[10px] font-black flex items-center justify-center num-display">3</span>
+            <h2 class="text-xs font-extrabold text-amber-200">ကယ်ပေါက်လက်ဆောင်</h2>
+          </div>
+          <div class="flex items-center gap-1.5">
+            <button type="button" onclick="document.getElementById('rescueImgInput').click()"
+              class="px-2 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 text-[10px] font-bold border border-amber-400/35 transition">
+              ပုံရွေး/ပြောင်း
+            </button>
+            <button id="removeRescueImgBtn" type="button" onclick="removeGiftImage('rescue')"
+              class="hidden px-2 py-1 rounded-lg bg-red-500/20 hover:bg-red-500/30 text-red-300 text-[10px] font-bold border border-red-400/35 transition">
+              ဖျက်မည်
+            </button>
+            <span class="edit-badge w-6 h-6 rounded-full bg-amber-400 text-slate-950 items-center justify-center shadow" onclick="handleBoxClick('giftRescue')">
+              <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="2.5" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M16.862 4.487l1.687-1.688a1.875 1.875 0 112.652 2.652L6.832 19.82a4.5 4.5 0 01-1.897 1.13l-2.685.8.8-2.685a4.5 4.5 0 011.13-1.897L16.863 4.487z" />
+              </svg>
+            </span>
+          </div>
+        </div>
+
+        <!-- Text / Numbers Display -->
+        <div class="px-3.5 py-2.5 text-center border-b border-slate-800/80">
+          <div id="rescueNumbers" class="num-display text-2xl font-black text-emerald-300 tracking-wide break-words">
+            28 • 82 • 45 • 54
+          </div>
+          <p id="rescueNote" class="text-[11px] font-medium text-slate-300 mt-1">
+            အရေးကြီး ကယ်ပေါက်မှတ်ချက်နှင့် ဂဏန်းများကို ဤနေရာတွင် ထည့်သွင်းနိုင်ပါသည်
+          </p>
+        </div>
+
+        <!-- Rescue Image Placeholder -->
+        <div id="rescuePlaceholder" class="flex-1 flex flex-col items-center justify-center p-4 text-center cursor-pointer"
+          onclick="event.stopPropagation(); document.getElementById('rescueImgInput').click()">
+          <div class="w-10 h-10 rounded-xl bg-emerald-500/15 border border-emerald-400/35 flex items-center justify-center mb-2">
+            <svg class="w-5 h-5 text-emerald-300" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5z" />
+            </svg>
+          </div>
+          <p class="text-[11px] font-bold text-amber-100">ကယ်ပေါက်လက်ဆောင် ပုံထည့်ရန် နှိပ်ပါ</p>
+        </div>
+
+        <!-- Rescue Uploaded Image Preview -->
+        <div id="rescuePreviewWrap" class="hidden relative flex-1 min-h-[150px] bg-slate-950 cursor-pointer"
+          onclick="event.stopPropagation(); openLightbox(document.getElementById('rescueImgEl').src, 'ကယ်ပေါက်လက်ဆောင်')">
+          <img id="rescueImgEl" src="" alt="ကယ်ပေါက်လက်ဆောင်" class="w-full h-full max-h-[240px] object-contain mx-auto" />
+          <span class="absolute bottom-2 right-2 px-2 py-0.5 rounded-lg bg-black/65 backdrop-blur text-[10px] font-bold text-amber-200 border border-amber-400/25">
+            ချဲ့ကြည့်ရန် နှိပ်ပါ
+          </span>
+        </div>
+      </section>
+
+      <footer class="text-center pt-0.5">
+        <p class="text-[10px] font-medium text-slate-400">
+          ပုံများကို နှိပ်ပြီး အပြည့်အစုံ ချဲ့ကြည့်နိုင်ပါသည် • <span class="font-bold text-amber-400">ပြင်ဆင်မည်</span> ဖြင့် စာသား/ဂဏန်း ပြင်ပါ
+        </p>
+      </footer>
+    </main>
+
+    <!-- ===================================== -->
+    <!-- BOTTOM NAVIGATION TABS                -->
+    <!-- ===================================== -->
+    <nav class="bottom-nav px-3.5 py-2 flex items-center gap-2">
+      <button id="navLiveBtn" type="button" onclick="switchTab('live')"
+        class="nav-btn active flex-1 py-2 rounded-2xl border border-transparent flex items-center justify-center gap-2 text-xs font-extrabold text-slate-400 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6" />
+        </svg>
+        <span>Live 2D</span>
+      </button>
+
+      <button id="navGiftBtn" type="button" onclick="switchTab('gift')"
+        class="nav-btn flex-1 py-2 rounded-2xl border border-transparent flex items-center justify-center gap-2 text-xs font-extrabold text-slate-400 transition">
+        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M21 11.25v8.25a1.5 1.5 0 01-1.5 1.5H5.25a1.5 1.5 0 01-1.5-1.5v-8.25M12 4.875A2.625 2.625 0 109.375 7.5H12m0-2.625V7.5m0-2.625A2.625 2.625 0 1114.625 7.5H12m0 0V21m-8.625-9.75h18c.621 0 1.125-.504 1.125-1.125v-1.5c0-.621-.504-1.125-1.125-1.125h-18c-.621 0-1.125.504-1.125 1.125v1.5c0 .621.504 1.125 1.125 1.125z" />
+        </svg>
+        <span>လက်ဆောင်</span>
+      </button>
+    </nav>
+  </div>
+
+  <!-- ===================================== -->
+  <!-- FULLSCREEN IMAGE LIGHTBOX             -->
+  <!-- ===================================== -->
+  <div id="lightboxModal" class="hidden fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex flex-col items-center justify-center p-4"
+    onclick="closeLightbox()">
+    <div class="w-full max-w-md flex items-center justify-between mb-3" onclick="event.stopPropagation()">
+      <h3 id="lightboxTitle" class="text-sm font-extrabold gold-text">ပုံအပြည့်အစုံ</h3>
+      <button type="button" onclick="closeLightbox()"
+        class="w-9 h-9 rounded-full bg-slate-800 hover:bg-slate-700 text-amber-200 border border-amber-500/30 flex items-center justify-center font-bold">
+        ✕
+      </button>
+    </div>
+    <img id="lightboxImg" src="" alt="Fullscreen Preview"
+      class="max-w-full max-h-[78vh] rounded-2xl border border-amber-500/35 shadow-2xl object-contain"
+      onclick="event.stopPropagation()" />
+  </div>
+
+  <!-- ===================================== -->
+  <!-- EDIT MODAL (Reusable for Boxes 1-4)   -->
+  <!-- ===================================== -->
+  <div id="editModal" class="hidden fixed inset-0 z-50 bg-black/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="modal-pop w-full max-w-sm bg-slate-900 rounded-3xl p-5 shadow-2xl border border-amber-500/40 text-slate-100">
+      <div class="flex items-center justify-between mb-3">
+        <h2 id="modalTitle" class="text-base font-extrabold gold-text">ပြင်ဆင်ရန်</h2>
+        <button id="closeModalBtn" type="button" class="w-8 h-8 rounded-full bg-slate-800 hover:bg-slate-700 text-amber-200 flex items-center justify-center font-bold">
+          ✕
+        </button>
+      </div>
+
+      <form id="modalForm" class="space-y-3">
+        <div id="modalFields" class="space-y-3"></div>
+        <div class="flex items-center gap-2 pt-2">
+          <button type="button" id="cancelModalBtn"
+            class="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold transition">
+            မလုပ်တော့ပါ
+          </button>
+          <button type="submit"
+            class="flex-1 py-2.5 rounded-xl bg-gradient-to-r from-amber-400 to-amber-600 hover:from-amber-300 hover:to-amber-500 text-slate-950 text-xs font-extrabold shadow-md shadow-amber-500/20 transition">
+            သိမ်းမည်
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-5 left-1/2 -translate-x-1/2 z-50 px-4 py-2 rounded-full bg-amber-400 text-slate-950 text-xs font-extrabold shadow-xl whitespace-nowrap">
+    သိမ်းပြီးပါပြီ
+  </div>
+
+  <script>
+    // ==============================
+    // CONSTANTS & LOCAL STORAGE
+    // ==============================
+    const LIVE_API_URL = 'https://api.thaistock2d.com/live';
+    const STORAGE_KEY = 'shwe_poe_state_v2';
+    const AD_IMG_KEY = 'shwe_poe_ad_image_v2';
+    const WEEKLY_IMG_KEY = 'shwe_poe_weekly_img_v1';
+    const GIFT3D_IMG_KEY = 'shwe_poe_gift3d_img_v1';
+    const RESCUE_IMG_KEY = 'shwe_poe_rescue_img_v1';
+    const POLL_INTERVAL_MS = 5000;
+
+    const DEFAULT_STATE = {
+      marquee: 'SHWE POE မှ ကြိုဆိုပါသည် • ယနေ့ 2D Live ဂဏန်းများနှင့် ကိုယ်ပိုင်သတိပေးချက်များကို ဤနေရာတွင် တိုက်ရိုက်ကြည့်ရှုနိုင်ပါသည်။',
+      liveNum: '48',
+      liveSet: '1,384.42',
+      liveValue: '42,158.00',
+      liveTime: 'Manual Mode',
+      num1200: '29',
+      set1200: '1,380.15',
+      val1200: '21,405.10',
+      num1630: '75',
+      set1630: '1,384.42',
+      val1630: '42,158.00',
+      gift3dNumbers: '348 • 592 • 710',
+      gift3dNote: 'အရံ / ပတ်လည် ဂဏန်းများကို ပြင်ဆင်မည် မှတစ်ဆင့် ပြောင်းလဲနိုင်ပါသည်',
+      rescueNumbers: '28 • 82 • 45 • 54',
+      rescueNote: 'အရေးကြီး ကယ်ပေါက်မှတ်ချက်နှင့် ဂဏန်းများကို ဤနေရာတွင် ထည့်သွင်းနိုင်ပါသည်'
+    };
+
+    let state = loadState();
+    let isEditMode = false;
+    let activeEditKey = null;
+    let currentVideoUrl = null;
+    let pollTimer = null;
+
+    function loadState() {
+      try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        if (saved) {
+          return { ...DEFAULT_STATE, ...JSON.parse(saved) };
+        }
+      } catch (e) {
+        console.warn('Unable to read localStorage:', e);
+      }
+      return { ...DEFAULT_STATE };
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {
+        console.warn('Unable to save localStorage:', e);
+      }
+    }
+
+    // ==============================
+    // RENDER UI
+    // ==============================
+    function renderAll(flashLive = false) {
+      document.getElementById('marqueeText').textContent = state.marquee;
+
+      const liveEl = document.getElementById('liveNumber');
+      const prevLive = liveEl.textContent.trim();
+      liveEl.textContent = state.liveNum;
+      if (flashLive && prevLive !== String(state.liveNum)) {
+        liveEl.classList.remove('num-flash');
+        void liveEl.offsetWidth;
+        liveEl.classList.add('num-flash');
+      }
+
+      document.getElementById('liveSet').textContent = state.liveSet;
+      document.getElementById('liveValue').textContent = state.liveValue;
+      document.getElementById('liveTime').textContent = state.liveTime ? `Updated: ${state.liveTime}` : 'Updated: --:--:--';
+
+      document.getElementById('num1200').textContent = state.num1200;
+      document.getElementById('set1200').textContent = state.set1200;
+      document.getElementById('val1200').textContent = state.val1200;
+
+      document.getElementById('num1630').textContent = state.num1630;
+      document.getElementById('set1630').textContent = state.set1630;
+      document.getElementById('val1630').textContent = state.val1630;
+
+      // Tab 2 Gift texts
+      document.getElementById('gift3dNumbers').textContent = state.gift3dNumbers;
+      document.getElementById('gift3dNote').textContent = state.gift3dNote;
+      document.getElementById('rescueNumbers').textContent = state.rescueNumbers;
+      document.getElementById('rescueNote').textContent = state.rescueNote;
+
+      try {
+        const now = new Date();
+        const opts = { year: 'numeric', month: 'short', day: 'numeric' };
+        document.getElementById('currentDateText').textContent = now.toLocaleDateString('en-GB', opts);
+      } catch (_) {}
+    }
+
+    // ==============================
+    // TAB NAVIGATION & LIGHTBOX
+    // ==============================
+    function switchTab(tab) {
+      const isLive = tab === 'live';
+      document.getElementById('tabLive').classList.toggle('hidden', !isLive);
+      document.getElementById('tabGift').classList.toggle('hidden', isLive);
+      document.getElementById('navLiveBtn').classList.toggle('active', isLive);
+      document.getElementById('navGiftBtn').classList.toggle('active', !isLive);
+    }
+
+    function openLightbox(src, title) {
+      if (!src) return;
+      document.getElementById('lightboxImg').src = src;
+      document.getElementById('lightboxTitle').textContent = title || 'ပုံအပြည့်အစုံ';
+      document.getElementById('lightboxModal').classList.remove('hidden');
+    }
+
+    function closeLightbox() {
+      document.getElementById('lightboxModal').classList.add('hidden');
+    }
+
+    function setApiStatus(type, label) {
+      const badge = document.getElementById('apiStatusBadge');
+      const dot = document.getElementById('apiStatusDot');
+      const text = document.getElementById('apiStatusText');
+      text.textContent = label;
+
+      if (type === 'live') {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 truncate';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-emerald-400 pulse-dot';
+      } else if (type === 'offline') {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/40 truncate';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-amber-400';
+      } else {
+        badge.className = 'inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-slate-700/80 text-slate-300 border border-slate-600 truncate';
+        dot.className = 'w-1.5 h-1.5 rounded-full bg-slate-400';
+      }
+    }
+
+    // ==============================
+    // LIVE API FETCHING
+    // ==============================
+    async function fetchLive2DData(isManualRetry = false) {
+      try {
+        const response = await fetch(LIVE_API_URL, { cache: 'no-store' });
+        if (!response.ok) throw new Error(`HTTP ${response.status}`);
+        const data = await response.json();
+
+        // Update Box 2 (Live)
+        if (data && data.live) {
+          state.liveNum = data.live.twod ?? state.liveNum;
+          state.liveSet = data.live.set ?? state.liveSet;
+          state.liveValue = data.live.value ?? state.liveValue;
+          state.liveTime = data.live.time ?? new Date().toLocaleTimeString('en-GB');
+        }
+
+        // Update Box 3 (12:00) & Box 4 (4:30) from data.result array
+        if (Array.isArray(data && data.result)) {
+          const r12 = data.result.find(item => {
+            const t = String(item.open_time || '');
+            return t === '12:01:00' || t.includes('12:0');
+          });
+          if (r12) {
+            state.num1200 = r12.twod ?? state.num1200;
+            state.set1200 = r12.set ?? state.set1200;
+            state.val1200 = r12.value ?? state.val1200;
+          }
+
+          const r16 = data.result.find(item => {
+            const t = String(item.open_time || '');
+            return t === '16:30:00' || t.includes('16:30') || t.includes('4:30');
+          });
+          if (r16) {
+            state.num1630 = r16.twod ?? state.num1630;
+            state.set1630 = r16.set ?? state.set1630;
+            state.val1630 = r16.value ?? state.val1630;
+          }
+        }
+
+        saveState();
+        renderAll(true);
+        setApiStatus('live', 'Live Connected');
+        if (isManualRetry) showToast('Live API ချိတ်ဆက်မှု အောင်မြင်ပါသည်');
+      } catch (err) {
+        console.warn('Live API fetch failed (likely CORS/offline):', err);
+        setApiStatus('offline', 'CORS / Offline - Manual Mode');
+        if (isManualRetry) showToast('API မချိတ်ဆက်နိုင်ပါ — Manual Mode အသုံးပြုထားပါသည်');
+      }
+    }
+
+    function startPolling() {
+      stopPolling();
+      fetchLive2DData(false);
+      pollTimer = setInterval(() => {
+        if (document.getElementById('autoLiveToggle').checked) {
+          fetchLive2DData(false);
+        }
+      }, POLL_INTERVAL_MS);
+    }
+
+    function stopPolling() {
+      if (pollTimer) {
+        clearInterval(pollTimer);
+        pollTimer = null;
+      }
+    }
+
+    document.getElementById('autoLiveToggle').addEventListener('change', (e) => {
+      if (e.target.checked) {
+        startPolling();
+        showToast('Auto Live API ဖွင့်လိုက်ပါပြီ');
+      } else {
+        stopPolling();
+        setApiStatus('paused', 'Auto Live ပိတ်ထားသည်');
+        showToast('Auto Live API ပိတ်လိုက်ပါပြီ');
+      }
+    });
+
+    document.getElementById('retryApiBtn').addEventListener('click', () => {
+      setApiStatus('loading', 'ပြန်ချိတ်ဆက်နေသည်...');
+      fetchLive2DData(true);
+    });
+
+    // ==============================
+    // EDIT MODE & RESET
+    // ==============================
+    const appEl = document.getElementById('app');
+    const toggleEditBtn = document.getElementById('toggleEditBtn');
+    const toggleEditLabel = document.getElementById('toggleEditLabel');
+    const modeHint = document.getElementById('modeHint');
+
+    toggleEditBtn.addEventListener('click', () => {
+      isEditMode = !isEditMode;
+      appEl.classList.toggle('edit-mode', isEditMode);
+
+      if (isEditMode) {
+        toggleEditBtn.className = 'px-2.5 py-1.5 rounded-xl text-[11px] font-extrabold flex items-center gap-1 bg-amber-400 text-slate-950 border border-amber-300 shadow-md transition';
+        toggleEditLabel.textContent = 'ပြီးပြီ';
+        modeHint.innerHTML = 'ပြင်လိုသော <span class="font-bold text-amber-400">ဘောက်စ် (၁ မှ ၄)</span> ကို တိုက်ရိုက် နှိပ်ပြီး ပြင်နိုင်ပါပြီ';
+        showToast('ပြင်ဆင်မှု မုဒ် ဖွင့်လိုက်ပါပြီ');
+      } else {
+        toggleEditBtn.className = 'px-2.5 py-1.5 rounded-xl text-[11px] font-bold flex items-center gap-1 bg-amber-500/15 text-amber-300 border border-amber-400/40 shadow-sm hover:bg-amber-500/25 transition';
+        toggleEditLabel.textContent = 'ပြင်ဆင်မည်';
+        modeHint.innerHTML = 'အပေါ်ညာဘက်က <span class="font-bold text-amber-400">ပြင်ဆင်မည်</span> ကို နှိပ်ပြီး စာသား/ဂဏန်းများကို ကိုယ်တိုင် ပြင်နိုင်ပါသည်';
+      }
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', () => {
+      state = { ...DEFAULT_STATE };
+      saveState();
+      try {
+        localStorage.removeItem(AD_IMG_KEY);
+        localStorage.removeItem(WEEKLY_IMG_KEY);
+        localStorage.removeItem(GIFT3D_IMG_KEY);
+        localStorage.removeItem(RESCUE_IMG_KEY);
+      } catch (_) {}
+      document.getElementById('adPreviewWrap').classList.add('hidden');
+      document.getElementById('adPlaceholder').classList.remove('hidden');
+      removeGiftImage('weekly', true);
+      removeGiftImage('gift3d', true);
+      removeGiftImage('rescue', true);
+      renderAll();
+      showToast('မူလအတိုင်း ပြန်ထားပြီးပါပြီ');
+    });
+
+    // ==============================
+    // EDIT MODAL LOGIC (Boxes 1-4)
+    // ==============================
+    const editModal = document.getElementById('editModal');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalFields = document.getElementById('modalFields');
+
+    function handleBoxClick(key) {
+      if (!isEditMode) {
+        showToast('ပြင်ဆင်ရန် အပေါ်က "ပြင်ဆင်မည်" ကို အရင်နှိပ်ပါ');
+        return;
+      }
+      openEditModal(key);
+    }
+
+    function openEditModal(key) {
+      activeEditKey = key;
+      modalFields.innerHTML = '';
+
+      if (key === 'marquee') {
+        modalTitle.textContent = 'ကြော်ငြာ / သတိပေးချက် စာသား';
+        modalFields.innerHTML = `
+          <label class="block text-xs font-bold text-amber-200">ပြသမည့် စာသား</label>
+          <textarea id="fieldMarquee" rows="3"
+            class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-amber-400">${escapeHtml(state.marquee)}</textarea>
+        `;
+      } else if (key === 'live') {
+        modalTitle.textContent = '2D Live ဂဏန်း ပြင်ဆင်ရန်';
+        modalFields.innerHTML = `
+          <div>
+            <label class="block text-xs font-bold text-amber-200 mb-1">2D Live ဂဏန်း (၂ လုံး)</label>
+            <input id="fieldLiveNum" type="text" maxlength="2" value="${escapeHtml(state.liveNum)}"
+              class="w-full num-display text-center text-3xl font-black rounded-xl bg-slate-800 border border-slate-700 py-2 text-amber-400 focus:outline-none focus:ring-2 focus:ring-amber-400" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-300 mb-1">SET</label>
+              <input id="fieldLiveSet" type="text" value="${escapeHtml(state.liveSet)}"
+                class="w-full num-display text-xs rounded-xl bg-slate-800 border border-slate-700 px-2.5 py-2 text-white focus:outline-none focus:ring-2 focus:ring-amber-400" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-300 mb-1">VALUE</label>
+              <input id="fieldLiveValue" type="text" value="${escapeHtml(state.liveValue)}"
+                class="w-full num-display text-xs rounded-xl bg-slate-800 border border-slate-700 px-2.5 py-2 text-white focus:outline-none focus:ring-2 focus:ring-amber-400" />
+            </div>
+          </div>
+        `;
+      } else if (key === 'r1200') {
+        modalTitle.textContent = '12:00 ထွက်ဂဏန်း ပြင်ဆင်ရန်';
+        modalFields.innerHTML = `
+          <div>
+            <label class="block text-xs font-bold text-amber-200 mb-1">12:00 ဂဏန်း (၂ လုံး)</label>
+            <input id="fieldNum1200" type="text" maxlength="2" value="${escapeHtml(state.num1200)}"
+              class="w-full num-display text-center text-3xl font-black rounded-xl bg-slate-800 border border-slate-700 py-2 text-white focus:outline-none focus:ring-2 focus:ring-amber-400" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-300 mb-1">SET</label>
+              <input id="fieldSet1200" type="text" value="${escapeHtml(state.set1200)}"
+                class="w-full num-display text-xs rounded-xl bg-slate-800 border border-slate-700 px-2.5 py-2 text-white focus:outline-none focus:ring-2 focus:ring-amber-400" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-300 mb-1">VALUE</label>
+              <input id="fieldVal1200" type="text" value="${escapeHtml(state.val1200)}"
+                class="w-full num-display text-xs rounded-xl bg-slate-800 border border-slate-700 px-2.5 py-2 text-white focus:outline-none focus:ring-2 focus:ring-amber-400" />
+            </div>
+          </div>
+        `;
+      } else if (key === 'r1630') {
+        modalTitle.textContent = '4:30 ထွက်ဂဏန်း ပြင်ဆင်ရန်';
+        modalFields.innerHTML = `
+          <div>
+            <label class="block text-xs font-bold text-amber-200 mb-1">4:30 ဂဏန်း (၂ လုံး)</label>
+            <input id="fieldNum1630" type="text" maxlength="2" value="${escapeHtml(state.num1630)}"
+              class="w-full num-display text-center text-3xl font-black rounded-xl bg-slate-800 border border-slate-700 py-2 text-white focus:outline-none focus:ring-2 focus:ring-amber-400" />
+          </div>
+          <div class="grid grid-cols-2 gap-2">
+            <div>
+              <label class="block text-[11px] font-bold text-slate-300 mb-1">SET</label>
+              <input id="fieldSet1630" type="text" value="${escapeHtml(state.set1630)}"
+                class="w-full num-display text-xs rounded-xl bg-slate-800 border border-slate-700 px-2.5 py-2 text-white focus:outline-none focus:ring-2 focus:ring-amber-400" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-bold text-slate-300 mb-1">VALUE</label>
+              <input id="fieldVal1630" type="text" value="${escapeHtml(state.val1630)}"
+                class="w-full num-display text-xs rounded-xl bg-slate-800 border border-slate-700 px-2.5 py-2 text-white focus:outline-none focus:ring-2 focus:ring-amber-400" />
+            </div>
+          </div>
+        `;
+      } else if (key === 'gift3d') {
+        modalTitle.textContent = '3D လက်ဆောင် ပြင်ဆင်ရန်';
+        modalFields.innerHTML = `
+          <div>
+            <label class="block text-xs font-bold text-amber-200 mb-1">3D လက်ဆောင် ဂဏန်းများ</label>
+            <input id="fieldGift3dNumbers" type="text" value="${escapeHtml(state.gift3dNumbers)}"
+              class="w-full num-display text-center text-xl font-black rounded-xl bg-slate-800 border border-slate-700 py-2 px-3 text-amber-300 focus:outline-none focus:ring-2 focus:ring-amber-400" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">မှတ်ချက် စာသား</label>
+            <textarea id="fieldGift3dNote" rows="2"
+              class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-amber-400">${escapeHtml(state.gift3dNote)}</textarea>
+          </div>
+        `;
+      } else if (key === 'giftRescue') {
+        modalTitle.textContent = 'ကယ်ပေါက်လက်ဆောင် ပြင်ဆင်ရန်';
+        modalFields.innerHTML = `
+          <div>
+            <label class="block text-xs font-bold text-amber-200 mb-1">ကယ်ပေါက် ဂဏန်းများ</label>
+            <input id="fieldRescueNumbers" type="text" value="${escapeHtml(state.rescueNumbers)}"
+              class="w-full num-display text-center text-xl font-black rounded-xl bg-slate-800 border border-slate-700 py-2 px-3 text-emerald-300 focus:outline-none focus:ring-2 focus:ring-amber-400" />
+          </div>
+          <div>
+            <label class="block text-xs font-bold text-slate-300 mb-1">မှတ်ချက် စာသား</label>
+            <textarea id="fieldRescueNote" rows="2"
+              class="w-full rounded-xl bg-slate-800 border border-slate-700 px-3 py-2 text-xs text-white focus:outline-none focus:ring-2 focus:ring-amber-400">${escapeHtml(state.rescueNote)}</textarea>
+          </div>
+        `;
+      }
+
+      editModal.classList.remove('hidden');
+    }
+
+    function closeEditModal() {
+      editModal.classList.add('hidden');
+      activeEditKey = null;
+    }
+
+    document.getElementById('closeModalBtn').addEventListener('click', closeEditModal);
+    document.getElementById('cancelModalBtn').addEventListener('click', closeEditModal);
+    editModal.addEventListener('click', (e) => {
+      if (e.target === editModal) closeEditModal();
+    });
+
+    document.getElementById('modalForm').addEventListener('submit', (e) => {
+      e.preventDefault();
+      if (activeEditKey === 'marquee') {
+        state.marquee = document.getElementById('fieldMarquee').value.trim() || DEFAULT_STATE.marquee;
+      } else if (activeEditKey === 'live') {
+        state.liveNum = document.getElementById('fieldLiveNum').value.trim() || '--';
+        state.liveSet = document.getElementById('fieldLiveSet').value.trim() || '-';
+        state.liveValue = document.getElementById('fieldLiveValue').value.trim() || '-';
+        state.liveTime = 'Manual Edit';
+      } else if (activeEditKey === 'r1200') {
+        state.num1200 = document.getElementById('fieldNum1200').value.trim() || '--';
+        state.set1200 = document.getElementById('fieldSet1200').value.trim() || '--';
+        state.val1200 = document.getElementById('fieldVal1200').value.trim() || '--';
+      } else if (activeEditKey === 'r1630') {
+        state.num1630 = document.getElementById('fieldNum1630').value.trim() || '--';
+        state.set1630 = document.getElementById('fieldSet1630').value.trim() || '--';
+        state.val1630 = document.getElementById('fieldVal1630').value.trim() || '--';
+      } else if (activeEditKey === 'gift3d') {
+        state.gift3dNumbers = document.getElementById('fieldGift3dNumbers').value.trim() || '-';
+        state.gift3dNote = document.getElementById('fieldGift3dNote').value.trim() || '';
+      } else if (activeEditKey === 'giftRescue') {
+        state.rescueNumbers = document.getElementById('fieldRescueNumbers').value.trim() || '-';
+        state.rescueNote = document.getElementById('fieldRescueNote').value.trim() || '';
+      }
+
+      saveState();
+      renderAll(true);
+      closeEditModal();
+      showToast('သိမ်းဆည်းပြီးပါပြီ');
+    });
+
+    function showToast(msg) {
+      const toast = document.getElementById('toast');
+      toast.textContent = msg;
+      toast.classList.remove('hidden');
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 2400);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    // ==============================
+    // BOX 5: LOCAL SHORT VIDEO
+    // ==============================
+    const videoInput = document.getElementById('videoInput');
+    const shortVideoEl = document.getElementById('shortVideoEl');
+    const videoPlaceholder = document.getElementById('videoPlaceholder');
+    const videoPlayerWrap = document.getElementById('videoPlayerWrap');
+    const playPauseBtn = document.getElementById('playPauseBtn');
+    const playPauseIcon = document.getElementById('playPauseIcon');
+    const playPauseText = document.getElementById('playPauseText');
+    const muteBtn = document.getElementById('muteBtn');
+
+    videoInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      if (currentVideoUrl) URL.revokeObjectURL(currentVideoUrl);
+      currentVideoUrl = URL.createObjectURL(file);
+      shortVideoEl.src = currentVideoUrl;
+      videoPlaceholder.classList.add('hidden');
+      videoPlayerWrap.classList.remove('hidden');
+
+      shortVideoEl.play().then(() => {
+        playPauseIcon.textContent = '⏸';
+        playPauseText.textContent = 'ရပ်မည်';
+      }).catch(() => {
+        playPauseIcon.textContent = '▶';
+        playPauseText.textContent = 'ဖွင့်မည်';
+      });
+      showToast('Short Video ထည့်ပြီးပါပြီ');
+    });
+
+    playPauseBtn.addEventListener('click', () => {
+      if (shortVideoEl.paused) {
+        shortVideoEl.play();
+        playPauseIcon.textContent = '⏸';
+        playPauseText.textContent = 'ရပ်မည်';
+      } else {
+        shortVideoEl.pause();
+        playPauseIcon.textContent = '▶';
+        playPauseText.textContent = 'ဖွင့်မည်';
+      }
+    });
+
+    muteBtn.addEventListener('click', () => {
+      shortVideoEl.muted = !shortVideoEl.muted;
+      muteBtn.textContent = shortVideoEl.muted ? '🔇' : '🔊';
+    });
+
+    // ==============================
+    // BOX 6: AD / BANNER IMAGE
+    // ==============================
+    const adImageInput = document.getElementById('adImageInput');
+    const adPlaceholder = document.getElementById('adPlaceholder');
+    const adPreviewWrap = document.getElementById('adPreviewWrap');
+    const adImageEl = document.getElementById('adImageEl');
+
+    function showAdPreview(src) {
+      adImageEl.src = src;
+      adPlaceholder.classList.add('hidden');
+      adPreviewWrap.classList.remove('hidden');
+    }
+
+    function loadSavedAdImage() {
+      try {
+        const dataUrl = localStorage.getItem(AD_IMG_KEY);
+        if (dataUrl) showAdPreview(dataUrl);
+      } catch (e) {
+        console.warn('Unable to load saved image:', e);
+      }
+    }
+
+    adImageInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function(evt) {
+        const result = evt.target.result;
+        showAdPreview(result);
+        try {
+          localStorage.setItem(AD_IMG_KEY, result);
+        } catch (err) {
+          console.warn('Image too large for localStorage:', err);
+        }
+        showToast('ကြော်ငြာပုံ ထည့်ပြီးပါပြီ');
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // ==============================
+    // TAB 2: GIFT IMAGE UPLOADERS
+    // ==============================
+    function applyGiftImage(slot, dataUrl) {
+      if (slot === 'weekly') {
+        document.getElementById('weeklyImgEl').src = dataUrl;
+        document.getElementById('weeklyPlaceholder').classList.add('hidden');
+        document.getElementById('weeklyPreviewWrap').classList.remove('hidden');
+        document.getElementById('removeWeeklyImgBtn').classList.remove('hidden');
+      } else if (slot === 'gift3d') {
+        document.getElementById('gift3dImgEl').src = dataUrl;
+        document.getElementById('gift3dImgWrap').classList.remove('hidden');
+        document.getElementById('removeGift3dImgBtn').classList.remove('hidden');
+      } else if (slot === 'rescue') {
+        document.getElementById('rescueImgEl').src = dataUrl;
+        document.getElementById('rescuePlaceholder').classList.add('hidden');
+        document.getElementById('rescuePreviewWrap').classList.remove('hidden');
+        document.getElementById('removeRescueImgBtn').classList.remove('hidden');
+      }
+    }
+
+    function removeGiftImage(slot, silent = false) {
+      try {
+        if (slot === 'weekly') {
+          localStorage.removeItem(WEEKLY_IMG_KEY);
+          document.getElementById('weeklyImgEl').src = '';
+          document.getElementById('weeklyPreviewWrap').classList.add('hidden');
+          document.getElementById('weeklyPlaceholder').classList.remove('hidden');
+          document.getElementById('removeWeeklyImgBtn').classList.add('hidden');
+        } else if (slot === 'gift3d') {
+          localStorage.removeItem(GIFT3D_IMG_KEY);
+          document.getElementById('gift3dImgEl').src = '';
+          document.getElementById('gift3dImgWrap').classList.add('hidden');
+          document.getElementById('removeGift3dImgBtn').classList.add('hidden');
+        } else if (slot === 'rescue') {
+          localStorage.removeItem(RESCUE_IMG_KEY);
+          document.getElementById('rescueImgEl').src = '';
+          document.getElementById('rescuePreviewWrap').classList.add('hidden');
+          document.getElementById('rescuePlaceholder').classList.remove('hidden');
+          document.getElementById('removeRescueImgBtn').classList.add('hidden');
+        }
+      } catch (_) {}
+      if (!silent) showToast('ပုံဖျက်ပြီးပါပြီ');
+    }
+
+    function bindGiftImageInput(inputId, storageKey, slot, label) {
+      document.getElementById(inputId).addEventListener('change', (e) => {
+        const file = e.target.files && e.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(evt) {
+          const result = evt.target.result;
+          applyGiftImage(slot, result);
+          try {
+            localStorage.setItem(storageKey, result);
+          } catch (err) {
+            console.warn('Image too large for localStorage:', err);
+          }
+          showToast(`${label} ထည့်ပြီးပါပြီ`);
+        };
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function loadSavedGiftImages() {
+      try {
+        const w = localStorage.getItem(WEEKLY_IMG_KEY);
+        if (w) applyGiftImage('weekly', w);
+        const g3 = localStorage.getItem(GIFT3D_IMG_KEY);
+        if (g3) applyGiftImage('gift3d', g3);
+        const r = localStorage.getItem(RESCUE_IMG_KEY);
+        if (r) applyGiftImage('rescue', r);
+      } catch (e) {
+        console.warn('Unable to load saved gift images:', e);
+      }
+    }
+
+    bindGiftImageInput('weeklyImgInput', WEEKLY_IMG_KEY, 'weekly', 'တစ်ပတ်စာ ခန့်မှန်းပုံ');
+    bindGiftImageInput('gift3dImgInput', GIFT3D_IMG_KEY, 'gift3d', '3D လက်ဆောင်ပုံ');
+    bindGiftImageInput('rescueImgInput', RESCUE_IMG_KEY, 'rescue', 'ကယ်ပေါက်လက်ဆောင်ပုံ');
+
+    // Initialize App
+    renderAll();
+    loadSavedAdImage();
+    loadSavedGiftImages();
+    startPolling();
+  </script>
+</body>
+</html>
+```
