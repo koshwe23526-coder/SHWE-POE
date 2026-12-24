@@ -1,7 +1,7 @@
 {
   "appId": "com.shwepoe.app",
   "appName": "SHWE POE",
-  "webDir": ".",
+  "webDir": "www",
   "server": {
     "androidScheme": "https"
   }
