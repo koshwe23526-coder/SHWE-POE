@@ -34,13 +34,15 @@ jobs:
         run: |
           npm init -y
           npm install @capacitor/core@6 @capacitor/cli@6 @capacitor/android@6
+          mkdir -p www
+          cp index.html www/index.html
           npx cap add android
 
-      - name: Copy web assets to Android
+      - name: Sync Capacitor Android
         run: |
+          npx cap sync android
           mkdir -p android/app/src/main/assets/public
           cp index.html android/app/src/main/assets/public/index.html
-          npx cap copy android
 
       - name: Build Debug APK
         run: |
