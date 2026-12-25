@@ -1307,31 +1307,54 @@
     loadSavedAdImage();
     loadSavedGiftImages();
     startPolling();
-  </script>
   <script>
   (function () {
     const role = window.__SHWE_POE_ROLE__ === "admin" ? "admin" : "user";
     const isAdmin = role === "admin";
     document.documentElement.setAttribute("data-shwe-poe-role", role);
 
+    const USER_HIDE_SELECTORS = [
+      "[data-admin-only]",
+      ".admin-only",
+      "#adminPanel",
+      '[onclick*="edit"]',
+      '[onclick*="Edit"]',
+      'input[type="file"]',
+      ".slot-card.editable",
+      '[contenteditable="true"]',
+      '[id*="ImgInput"]',
+      '[id*="remove"][id*="Btn"]',
+      '[class*="edit-panel"]',
+      '[class*="edit-btn"]'
+    ].join(", ");
+
     function lockUserUI() {
       if (isAdmin) return;
+
       document.body.classList.remove("edit-mode");
-      document
-        .querySelectorAll(
-          '[data-admin-only], .admin-only, #adminPanel, [onclick*="edit"], [onclick*="Edit"], input[type="file"]'
-        )
-        .forEach((el) => {
-          el.style.setProperty("display", "none", "important");
-          el.setAttribute("inert", "");
-        });
+
+      document.querySelectorAll(USER_HIDE_SELECTORS).forEach((el) => {
+        if (el.closest("[data-user-keep]")) return;
+        el.style.setProperty("display", "none", "important");
+        el.setAttribute("inert", "");
+      });
+
+      document.querySelectorAll("textarea, input:not([type='hidden']), select").forEach((field) => {
+        field.setAttribute("readonly", "true");
+        field.setAttribute("disabled", "true");
+      });
     }
 
     lockUserUI();
     document.addEventListener("DOMContentLoaded", lockUserUI);
-    setTimeout(lockUserUI, 500);
-    setTimeout(lockUserUI, 1500);
+
+    const observer = new MutationObserver(() => {
+      if (!isAdmin) lockUserUI();
+    });
+    observer.observe(document.documentElement, { childList: true, subtree: true });
+
+    [300, 1000, 2500, 5000].forEach((ms) => setTimeout(lockUserUI, ms));
   })();
-  </script>
+</script>
 </body>
 </html>
