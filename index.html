@@ -1328,32 +1328,60 @@
       '[class*="edit-btn"]'
     ].join(", ");
 
+    <script>
+  (function () {
+    const rawRole = window.__SHWE_POE_ROLE__;
+    const isAdmin = rawRole === "admin";
+    const role = isAdmin ? "admin" : "user";
+    document.documentElement.setAttribute("data-shwe-poe-role", role);
+
+    if (isAdmin) {
+      document.body.classList.add("edit-mode");
+      return;
+    }
+
+    const USER_HIDE_SELECTORS = [
+      "[data-admin-only]",
+      ".admin-only",
+      "#adminPanel",
+      '[onclick*="edit"]',
+      '[onclick*="Edit"]',
+      'input[type="file"]',
+      ".slot-card.editable",
+      '[contenteditable="true"]',
+      '[id*="ImgInput"]',
+      '[id*="remove"][id*="Btn"]',
+      '[class*="edit-panel"]',
+      '[class*="edit-btn"]'
+    ].join(", ");
+
+    let isLocking = false;
+
     function lockUserUI() {
-      if (isAdmin) return;
-
-      document.body.classList.remove("edit-mode");
-
-      document.querySelectorAll(USER_HIDE_SELECTORS).forEach((el) => {
-        if (el.closest("[data-user-keep]")) return;
-        el.style.setProperty("display", "none", "important");
-        el.setAttribute("inert", "");
-      });
-
-      document.querySelectorAll("textarea, input:not([type='hidden']), select").forEach((field) => {
-        field.setAttribute("readonly", "true");
-        field.setAttribute("disabled", "true");
-      });
+      if (isLocking) return;
+      isLocking = true;
+      try {
+        document.body.classList.remove("edit-mode");
+        document.querySelectorAll(USER_HIDE_SELECTORS).forEach((el) => {
+          if (el.closest("[data-user-keep]")) return;
+          el.style.setProperty("display", "none", "important");
+          el.setAttribute("inert", "");
+        });
+      } finally {
+        isLocking = false;
+      }
     }
 
     lockUserUI();
     document.addEventListener("DOMContentLoaded", lockUserUI);
 
-    const observer = new MutationObserver(() => {
-      if (!isAdmin) lockUserUI();
+    const observer = new MutationObserver(() => lockUserUI());
+    observer.observe(document.body || document.documentElement, {
+      childList: true,
+      subtree: true
     });
-    observer.observe(document.documentElement, { childList: true, subtree: true });
 
-    [300, 1000, 2500, 5000].forEach((ms) => setTimeout(lockUserUI, ms));
+    [300, 1000, 2500].forEach((ms) => setTimeout(lockUserUI, ms));
   })();
 </script>
 </body>
