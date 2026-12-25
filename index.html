@@ -1308,6 +1308,38 @@
     loadSavedGiftImages();
     startPolling();
   </script>
+  <script>
+  (function () {
+    const role = window.__SHWE_POE_ROLE__ === "admin" ? "admin" : "user";
+    const isAdmin = role === "admin";
+    document.documentElement.setAttribute("data-shwe-poe-role", role);
+
+    document.body.classList.toggle("edit-mode", isAdmin);
+
+    document.querySelectorAll("[data-admin-only], .admin-only, #adminPanel").forEach((el) => {
+      el.style.display = isAdmin ? "" : "none";
+      if (!isAdmin) {
+        el.setAttribute("inert", "");
+      } else {
+        el.removeAttribute("inert");
+      }
+    });
+
+    if (!isAdmin) {
+      ["removeGiftImage", "bindGiftImageInput", "loadSavedAdImage", "loadSavedGiftImages"].forEach((fnName) => {
+        if (typeof window[fnName] === "function") {
+          const orig = window[fnName];
+          window[fnName] = function (...args) {
+            if (fnName === "loadSavedAdImage" || fnName === "loadSavedGiftImages") {
+              return orig.apply(this, args);
+            }
+            return undefined;
+          };
+        }
+      });
+    }
+  })();
+  </script>
 </body>
 </html>
 ```
